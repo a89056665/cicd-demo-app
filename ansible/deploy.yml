@@ -1,0 +1,31 @@
+---
+- name: Local deploy
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    container_name: student-app
+  tasks:
+    - name: Check variables
+      ansible.builtin.assert:
+        that:
+          - image_name is defined
+          - app_port is defined
+
+    - name: Run container
+      community.docker.docker_container:
+        name: "{{ container_name }}"
+        image: "{{ image_name }}"
+        state: started
+        restart_policy: unless-stopped
+        published_ports:
+          - "127.0.0.1:{{ app_port }}:8080"
+
+    - name: Check health
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ app_port }}/health"
+        return_content: true
+      register: health
+      retries: 10
+      delay: 2
+      until: health.status | default(0) == 200 and (health.json.status | default('')) == 'ok'
