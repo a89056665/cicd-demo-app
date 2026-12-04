@@ -112,3 +112,28 @@ Freelance Software & Systems Developer | Technical Writer
 ## 📚 License
 
 This project is licensed under the MIT License – see the `LICENSE` file for details.
+## Запуск тестов
+
+    python3 -m unittest discover -s tests -v
+
+## HTTP-сервис
+
+Сервис слушает порт 8080 внутри контейнера.
+
+- GET /health возвращает {"status":"ok"}
+- GET /add?a=2&b=3 возвращает {"result":5}
+
+## Docker
+
+    docker build -t student-app:local .
+    docker run --rm -p 127.0.0.1:18080:8080 student-app:local
+
+## Ansible (локальный деплой)
+
+    ansible-playbook ansible/deploy.yml -e image_name=student-app:local -e app_port=18080
+
+После деплоя приложение доступно по адресу http://127.0.0.1:18080/health
+
+## Остановка учебного контейнера
+
+    docker stop student-app && docker rm student-app
